@@ -91,4 +91,42 @@ class Date
         return String.format("%d/%d/%d");
     }
 
+    /**
+    * Get the month as a string.
+    * Returns "Error" for a bad month value.
+    *
+    * @return A string with the month name.
+    */
+    public String getMonthName()
+    {
+        switch (month) {
+            case 1:
+                return new String("January");
+            case 2:
+                return new String("February");
+            case 3:
+                return new String("March");
+            case 4:
+                return new String("April");
+            case 5:
+                return new String("May");
+            case 6:
+                return new String("June");
+            case 7:
+                return new String("July");
+            case 8:
+                return new String("August");
+            case 9:
+                return new String("September");
+            case 10:
+                return new String("October");
+            case 11:
+                return new String("November");
+            case 12:
+                return new String("December");
+            default:
+                return new String("Error");
+        }
+    }
+
 }

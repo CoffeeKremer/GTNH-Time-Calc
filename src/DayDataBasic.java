@@ -1,36 +1,108 @@
 import java.util.ArrayList;
 
+/**
+* Repesentation of a Minecraft generated log.
+* For a basic session with no user-definded attrubtes.
+*
+* DayData inherites from this base class.
+*/
 class DayDataBasic
 {
     private ArrayList<String> awardedAchievements;
+    private Date logDate;
 
     /**
     * Time played in seconds.
     */
     private int playtime;
+
+    /**
+    * Time spent idle, in seconds.
+    */
     private int AFKTime;
 
-    private short year;
-    private byte month;
-    private byte day;
 
-    public DayDataBasic(ArrayList<String> achievements, int time)
+    /**
+    * Construct a new abstract repesentation of Minecraft's logs.
+    *
+    * @param day The Date this log was generated for. Sourced from the filename.
+    * @param achievements A list of achievements granted during the session.
+    * @param time Total time played, in seconds.
+    */
+    public DayDataBasic(Date day, ArrayList<String> achievements, int time)
     {
+        logDate = day;
         awardedAchievements = achievements;
         playtime = time;
         AFKTime = 0;
     }
 
-    public DayDataBasic(ArrayList<String> achievements, int time, int AFKTime)
+    /**
+    * Construct a new abstract repesentation of Minecraft's logs.
+    *
+    * @param day The Date this log was generated for. Sourced from the filename.
+    * @param achievements A list of achievements granted during the session.
+    * @param time Total time played, in seconds.
+    * @param AFKTime Time spent idle, in seconds.
+    */
+    public DayDataBasic(Date day, ArrayList<String> achievements, int time, int AFKTime)
     {
+        logDate = day;
         awardedAchievements = achievements;
         playtime = time;
         this.AFKTime = AFKTime;
     }
 
-    public void appendData()
-    {
 
+    /**
+    * Append the data of another session that was played in the same day.
+    *
+    * @param newData A DayDataBasic object with data to append.
+    */
+    public void appendData(DayDataBasic newData)
+    {
+        awardedAchievements.addAll(newData.getAwardedAchievements());
+        playtime += newData.getPlayTime();
+        AFKTime += newData.getAFKTime();
     }
 
+    /**
+    * Access the awardedAchievements list.
+    *
+    * @return A list with all awarded achievements.
+    */
+    public ArrayList<String> getAwardedAchievements()
+    {
+        return awardedAchievements;
+    }
+
+    /**
+    * Access the playtime field.
+    *
+    * @return The session playtime in seconds.
+    */
+    public int getPlayTime()
+    {
+        return playtime;
+    }
+
+    /**
+    * Access the AFKTime field.
+    *
+    * @return The session AFK time.
+    */
+    public int getAFKTime()
+    {
+        return AFKTime;
+    }
+
+    /**
+    * Get the session date.
+    *
+    * @return The date of the session.
+    */
+    public Date getDate()
+    {
+        return logDate;
+    }
 }

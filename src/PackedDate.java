@@ -3,6 +3,9 @@
 *
 * Access the indivitual components through the correct methods.
 * The hard but smart way to store data.
+*
+* NOTE: Just a fun experiment as of now. Do not use.
+*
 */
 class PackedDate
 {
