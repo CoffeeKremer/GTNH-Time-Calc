@@ -4,7 +4,7 @@
 * Months are expected to be in the range of [1,12].
 * Days are expected to be in range of [1,31]
 */
-class Date
+class Date implements Comparable<Date>
 {
     private short year;
     private byte month;
@@ -35,6 +35,23 @@ class Date
             return false;
         }
 
+    }
+
+    /**
+    * Allow comparison to another date object.
+    *
+    * @param other A date to compare to.
+    */
+    @Override
+    public int compareTo(Date other)
+    {
+        int cmp = Short.compare(year, other.getYear());
+        if (cmp != 0) return cmp;
+
+        cmp = Byte.compare(month, other.getMonth());
+        if (cmp != 0) return cmp;
+
+        return Byte.compare(day, other.getDayNum());
     }
 
     /**
@@ -101,7 +118,7 @@ class Date
     */
     public String getDateAsString()
     {
-        return String.format("%d/%d/%d");
+        return String.format("%d/%d/%d", day, month, year);
     }
 
     /**

@@ -111,4 +111,16 @@ class DayDataBasic
     {
         return logDate;
     }
+
+    /**
+    * Get the date as a string.
+    *
+    * This is really a wrapper for Date getDateAsString.
+    *
+    * @return A string Date.
+    */
+    @Override
+    public String toString() {
+        return getDate().getDateAsString();
+    }
 }

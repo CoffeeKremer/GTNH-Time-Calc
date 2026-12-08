@@ -10,8 +10,8 @@ public class FileNode extends DefaultMutableTreeNode
 
     public FileNode(File file)
     {
+    	super(file);
     	loaded = false;
-        super(file);
     }
 
     public File getFile() {

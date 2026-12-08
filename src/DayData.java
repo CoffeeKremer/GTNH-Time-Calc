@@ -40,6 +40,19 @@ class DayData extends DayDataBasic
     }
 
     /**
+    * Append the data of another session that was played in the same day.
+    *
+    * @param newData A DayData object with data to append.
+    */
+    public void appendData(DayData newData)
+    {
+        attributes.addAll(newData.getAttributes());
+        notes.addAll(newData.getNotes());
+        quests.addAll(newData.getQuests());
+        super.appendData(newData);
+    }
+
+    /**
     * Add an attribute to the set of attributes.
     *
     * @param attribute An attribute to describe the session.
@@ -87,6 +100,26 @@ class DayData extends DayDataBasic
     public void addCompletedQuest(ArrayList<String> questList)
     {
         quests.addAll(questList);
+    }
+
+    /**
+    * Use this method to overwrite all quests.
+    *
+    * @param quests An ArrayList of quests.
+    */
+    public void setQuests(ArrayList<String> quests)
+    {
+        this.quests = quests;
+    }
+
+    /**
+    * Use this method to overwrite all notes.
+    *
+    * @param notes An ArrayList of notes.
+    */
+    public void setNotes(ArrayList<String> notes)
+    {
+        this.notes = notes;
     }
 
     /**

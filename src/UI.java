@@ -11,6 +11,8 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreePath;
 import javax.swing.JTabbedPane;
 import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JTree;
 import javax.swing.JProgressBar;
 import com.jgoodies.forms.layout.FormLayout;
@@ -27,11 +29,24 @@ import java.io.File;
 import java.util.ArrayList;
 
 import javax.swing.SwingConstants;
+import javax.swing.JSpinner;
+import javax.swing.JList;
+import javax.swing.JComboBox;
+import javax.swing.JTextField;
+import javax.swing.JRadioButton;
+import javax.swing.JCheckBox;
+import javax.swing.AbstractListModel;
+import com.jgoodies.forms.layout.Sizes;
+import javax.swing.JSlider;
 
 public class UI extends JFrame {
 
 	private static final long serialVersionUID = 1L;
 	private JPanel contentPane;
+	private JTextField questTextField;
+	private JTextField notesField;
+	private JTextField textField;
+	private JTextField textField_1;
 
 	/**
 	 * Launch the application.
@@ -56,6 +71,8 @@ public class UI extends JFrame {
 	 * Behavior edited by me.
 	 */
 	public UI() {
+		DataManager dataMan = new DataManager();
+
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 800, 600);
 		contentPane = new JPanel();
@@ -166,7 +183,7 @@ public class UI extends JFrame {
 		JProgressBar progressBar = new JProgressBar();
 		importPage.add(progressBar, "1, 8, 3, 1, fill, fill");
 		
-		doneImport.addActionListener(_ -> {
+		doneImport.addActionListener(__temp1 -> {
 
 			String[] paths = pathList.getText().split("\\R+");
 			ArrayList<File> filesCollection = new ArrayList<>();
@@ -229,23 +246,252 @@ public class UI extends JFrame {
 			}
 
 
+			dataMan.appendData(extractedData);
 
 		});
 		
 		JPanel editPage = new JPanel();
 		tabbedPane.addTab("Edit Data", null, editPage, "Edit the data the relates to the dates played.");
 		editPage.setLayout(new FormLayout(new ColumnSpec[] {
-				ColumnSpec.decode("max(211dlu;default)"),
+				ColumnSpec.decode("max(80dlu;default):grow"),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(104dlu;default)"),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(80dlu;default)"),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(46dlu;default)"),
 				FormSpecs.RELATED_GAP_COLSPEC,
 				ColumnSpec.decode("max(30dlu;default):grow"),},
 			new RowSpec[] {
-				RowSpec.decode("max(152dlu;default)"),
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(20dlu;default)"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(20dlu;default)"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(20dlu;default)"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(91dlu;default)"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
 				FormSpecs.RELATED_GAP_ROWSPEC,
 				RowSpec.decode("fill:max(30dlu;default):grow"),}));
+
+		DefaultComboBoxModel<DayDataBasic> comboBoxModel = new DefaultComboBoxModel<>();
+		JComboBox<DayDataBasic> dateCombo = new JComboBox<>(comboBoxModel);
+		dateCombo.setToolTipText("Select a log date.");
+		editPage.add(dateCombo, "1, 1, 9, 1, fill, default");
+
+		JLabel attrLabel = new JLabel("Date attrubtues. Used in calculation. Press \"Refresh\" to view changes after saving.");
+		attrLabel.setHorizontalAlignment(SwingConstants.CENTER);
+		editPage.add(attrLabel, "1, 3, 9, 1");
 		
+		JRadioButton progression = new JRadioButton("Progress");
+		progression.setSelected(true);
+		editPage.add(progression, "1, 5");
+		
+		JCheckBox wideningCheck = new JCheckBox("Widening");
+		wideningCheck.setToolTipText("By widening, I mean to expand machinery. An examples is creating more coke ovens to create more characoal. TL;DR it's creating more machinery to process more items.");
+		editPage.add(wideningCheck, "3, 5");
+		
+		JButton refreshCombo = new JButton("Refresh");
+		editPage.add(refreshCombo, "9, 5");
+		
+		refreshCombo.addActionListener(__temp2 -> {
+			dataMan.sortData();
+
+			comboBoxModel.removeAllElements();
+			for (DayDataBasic d : dataMan.getData()) {
+				comboBoxModel.addElement(d);
+			}
+		});
+
+		JRadioButton noProgressionButton = new JRadioButton("No Progress");
+		editPage.add(noProgressionButton, "1, 7");
+		
+		ButtonGroup progressionStateGroup = new ButtonGroup();
+		progressionStateGroup.add(noProgressionButton);
+		progressionStateGroup.add(progression);
+		
+		JButton saveEdits = new JButton("Save Edits");
+		editPage.add(saveEdits, "9, 9");
+		
+		JLabel NotesLabel = new JLabel("Use this box to write notes.");
+		editPage.add(NotesLabel, "1, 11, 9, 1");
+		
+		notesField = new JTextField();
+		editPage.add(notesField, "1, 13, 9, 1, fill, fill");
+		notesField.setColumns(10);
+		
+		JLabel questlabel = new JLabel("Use this box to list completed quests. Seperate each by using a semicolon (;)");
+		editPage.add(questlabel, "1, 15, 9, 1");
+		
+		questTextField = new JTextField();
+		editPage.add(questTextField, "1, 17, 9, 1, fill, fill");
+		questTextField.setColumns(10);
+		
+		dateCombo.addActionListener(__temp3 -> {
+			DayDataBasic selected = (DayDataBasic) dateCombo.getSelectedItem();
+
+
+			// Load known attributes IF the data is already of DayData
+			if (selected instanceof DayData selectedDayData) {
+				String allNotes = new String();
+				String allQuests = new String();
+
+				for (String note : selectedDayData.getNotes()) {
+					allNotes = allNotes.concat(note + '\n');
+				}
+
+				for (String quest : selectedDayData.getQuests()) {
+					allQuests = allQuests.concat(quest + ";");
+				}
+
+				for (String attribute : selectedDayData.getAttributes()) {
+					if (attribute.equals("NoProgress")) {
+						noProgressionButton.setSelected(true);
+						continue;
+					}
+					else {
+						noProgressionButton.setSelected(false);
+						progression.setSelected(true);
+					}
+
+					if (attribute.equals("Widening")) {
+						wideningCheck.setSelected(true);
+					}
+					else {
+						wideningCheck.setSelected(false);
+					}
+				}
+
+				notesField.setText(allNotes);
+				questTextField.setText(allQuests);
+			}
+			else {
+				noProgressionButton.setSelected(false);
+				progression.setSelected(true);
+				wideningCheck.setSelected(false);
+				notesField.setText("");
+				questTextField.setText("");
+			}
+
+		});
+
+		saveEdits.addActionListener(__temp4 -> {
+			DayDataBasic selected = (DayDataBasic) dateCombo.getSelectedItem();
+			DayData selectedDayData = new DayData(selected);
+			int index = dataMan.getData().indexOf(selected);
+
+			// Gonna save it as DayData.
+			ArrayList<String> selectedAttributes = new ArrayList<>();
+			if (noProgressionButton.isSelected()) {
+				selectedAttributes.add("NoProgress");
+			}
+			if (wideningCheck.isSelected()) {
+				selectedAttributes.add("Widening");
+			}
+
+			selectedDayData.addAttribute(selectedAttributes);
+
+			// Notes
+			ArrayList<String> notes = new ArrayList<>();
+			for (String note : notesField.getText().split("\\R")) {
+				notes.add(note);
+			}
+			selectedDayData.setNotes(notes);
+
+			// Quests
+			ArrayList<String> quests = new ArrayList<>();
+			for (String quest : questTextField.getText().split(";")) {
+				quests.add(quest);
+			}
+			selectedDayData.setQuests(quests);
+
+			dataMan.overwriteDataAtIndex(index, selectedDayData);
+		});
+
 		JPanel analysisPane = new JPanel();
 		analysisPane.setToolTipText("Analysis");
-		tabbedPane.addTab("Analysis", null, analysisPane, "Analysis");
+		tabbedPane.addTab("Analysis Setup", null, analysisPane, "Analysis");
+		analysisPane.setLayout(new FormLayout(new ColumnSpec[] {
+				new ColumnSpec(ColumnSpec.FILL, Sizes.bounded(Sizes.DEFAULT, Sizes.constant("30dlu", true), Sizes.constant("100dlu", true)), 0),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(100dlu;default):grow"),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(100dlu;default):grow"),
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("max(100dlu;default):grow"),},
+			new RowSpec[] {
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(30dlu;default)"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(30dlu;default):grow"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(30dlu;default):grow"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(30dlu;default):grow"),
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				RowSpec.decode("max(30dlu;default):grow"),}));
+		
+		JLabel infoLabel = new JLabel("<html>Select an hour count, which is an approx. for pack completion. Use 3000 hours if unsure.</html>");
+		infoLabel.setHorizontalAlignment(SwingConstants.CENTER);
+		analysisPane.add(infoLabel, "1, 1, 3, 1");
+		
+		JList list = new JList();
+		list.setVisibleRowCount(7);
+		list.setModel(new AbstractListModel() {
+			String[] values = new String[] {"2000", "3000", "4000", "5000", "6000", "7000", "8000"};
+			public int getSize() {
+				return values.length;
+			}
+			public Object getElementAt(int index) {
+				return values[index];
+			}
+		});
+		list.setSelectedIndex(1);
+		analysisPane.add(list, "1, 3, fill, fill");
+		
+		JLabel teirTimeLabel = new JLabel("<html>Time multiplier for each tier. 1.25 means each teir takes 1.25 times as long as the previous. Slide is the decimal * 100. So .25 * 100 = 25.</html>");
+		teirTimeLabel.setVerticalAlignment(SwingConstants.BOTTOM);
+		teirTimeLabel.setHorizontalAlignment(SwingConstants.CENTER);
+		analysisPane.add(teirTimeLabel, "1, 5, 3, 1");
+		
+		JSlider timeMutliplierSlide = new JSlider();
+		timeMutliplierSlide.setPaintLabels(true);
+		timeMutliplierSlide.setPaintTicks(true);
+		timeMutliplierSlide.setMinorTickSpacing(5);
+		timeMutliplierSlide.setMajorTickSpacing(20);
+		timeMutliplierSlide.setValue(25);
+		analysisPane.add(timeMutliplierSlide, "1, 7, 3, 1");
+		
+		JLabel questCountLabel = new JLabel("<html>Now, input the total number of quests in the questbook. You may include the number of quest you have completed, but if left blank, the program will either get the number of quests based on data inputted or exclude it from calculations.</html> ");
+		questCountLabel.setHorizontalAlignment(SwingConstants.CENTER);
+		analysisPane.add(questCountLabel, "1, 9, 3, 1");
+		
+		textField = new JTextField();
+		analysisPane.add(textField, "1, 11, fill, default");
+		textField.setColumns(10);
+		
+		JLabel currentCompleteQuestsLabel = new JLabel("Current Quests Complete");
+		analysisPane.add(currentCompleteQuestsLabel, "3, 11");
+		
+		textField_1 = new JTextField();
+		analysisPane.add(textField_1, "1, 13, fill, default");
+		textField_1.setColumns(10);
+		
+		JLabel totalQuestsLabel = new JLabel("Total Quests");
+		analysisPane.add(totalQuestsLabel, "3, 13");
+		
+		JButton calcButton = new JButton("Run Calculations");
+		analysisPane.add(calcButton, "7, 13");
 		
 		JPanel extra = new JPanel();
 		tabbedPane.addTab("Extra", null, extra, "Extra Stuff");
