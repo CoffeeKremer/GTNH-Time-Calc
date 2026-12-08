@@ -24,6 +24,19 @@ class Date
         this.day = day;
     }
 
+    public boolean equals(Date otherObject) {
+        if (otherObject.getYear() == year &&
+            otherObject.getMonth() == month &&
+            otherObject.getDayNum() == day)
+        {
+            return true;
+        }
+        else {
+            return false;
+        }
+
+    }
+
     /**
     * Change the day.
     * @param newDay The day to change.

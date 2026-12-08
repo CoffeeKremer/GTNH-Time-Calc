@@ -66,6 +66,12 @@ class DayDataBasic
         AFKTime += newData.getAFKTime();
     }
 
+    public boolean equalDates(DayDataBasic otherObject) {
+        Date dateOfOther = otherObject.getDate();
+        if (logDate.equals(dateOfOther)) return true;
+        else return false;
+    }
+
     /**
     * Access the awardedAchievements list.
     *
