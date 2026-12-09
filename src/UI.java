@@ -554,16 +554,16 @@ public class UI extends JFrame {
 			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UXV", opValues[13], exValues[13], peValues[13]));
 
 			analysisOutput.setText(builder.toString());
-
 		});
 
 
 
 
 
-		JPanel extra = new JPanel();
-		tabbedPane.addTab("Extra", null, extra, "Extra Stuff");
+		JPanel graph = new JPanel();
+		tabbedPane.addTab("Graph", null, graph, "Graph");
 		
+		graph.add(new LineChart(dataMan));
 		
 	}
 
