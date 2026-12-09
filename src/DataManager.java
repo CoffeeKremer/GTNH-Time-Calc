@@ -4,6 +4,10 @@ import java.util.Iterator;
 import java.util.Collections;
 import java.util.Comparator;
 
+/**
+* Manages all data
+*
+*/
 class DataManager
 {
     private ArrayList<DayDataBasic> data;
