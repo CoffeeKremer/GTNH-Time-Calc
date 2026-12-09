@@ -38,6 +38,8 @@ import javax.swing.JCheckBox;
 import javax.swing.AbstractListModel;
 import com.jgoodies.forms.layout.Sizes;
 import javax.swing.JSlider;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableModel;
 
 public class UI extends JFrame {
 
@@ -45,8 +47,8 @@ public class UI extends JFrame {
 	private JPanel contentPane;
 	private JTextField questTextField;
 	private JTextField notesField;
-	private JTextField textField;
-	private JTextField textField_1;
+	private JTextField questCompleteText;
+	private JTextField questTotalText;
 
 	/**
 	 * Launch the application.
@@ -429,21 +431,26 @@ public class UI extends JFrame {
 			new RowSpec[] {
 				FormSpecs.DEFAULT_ROWSPEC,
 				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("max(30dlu;default)"),
+				RowSpec.decode("max(30dlu;default):grow"),
 				FormSpecs.RELATED_GAP_ROWSPEC,
-				FormSpecs.DEFAULT_ROWSPEC,
+				RowSpec.decode("default:grow"),
 				FormSpecs.RELATED_GAP_ROWSPEC,
 				RowSpec.decode("max(30dlu;default):grow"),
 				FormSpecs.RELATED_GAP_ROWSPEC,
 				RowSpec.decode("max(30dlu;default):grow"),
 				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("max(30dlu;default):grow"),
+				RowSpec.decode("max(23dlu;default):grow"),
 				FormSpecs.RELATED_GAP_ROWSPEC,
 				RowSpec.decode("max(30dlu;default):grow"),}));
 		
-		JLabel infoLabel = new JLabel("<html>Select an hour count, which is an approx. for pack completion. Use 3000 hours if unsure.</html>");
+		JLabel infoLabel = new JLabel("<html>Select an hour count, which is an approx. for pack completion. Use 2000 or 3000 hours if you are experienced. Use 5000 if you are a GregTech beginner.</html>");
 		infoLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		analysisPane.add(infoLabel, "1, 1, 3, 1");
+		
+		JLabel analysisOutputLabel = new JLabel("Output of Analysis");
+		analysisOutputLabel.setVerticalAlignment(SwingConstants.TOP);
+		analysisOutputLabel.setHorizontalAlignment(SwingConstants.CENTER);
+		analysisPane.add(analysisOutputLabel, "5, 1, 3, 1");
 		
 		JList list = new JList();
 		list.setVisibleRowCount(7);
@@ -459,33 +466,41 @@ public class UI extends JFrame {
 		list.setSelectedIndex(1);
 		analysisPane.add(list, "1, 3, fill, fill");
 		
+		JTextArea analysisOutput = new JTextArea();
+		analysisOutput.setWrapStyleWord(true);
+		analysisOutput.setEditable(false);
+		analysisPane.add(analysisOutput, "5, 3, 3, 9, fill, fill");
+		
 		JLabel teirTimeLabel = new JLabel("<html>Time multiplier for each tier. 1.25 means each teir takes 1.25 times as long as the previous. Slide is the decimal * 100. So .25 * 100 = 25.</html>");
 		teirTimeLabel.setVerticalAlignment(SwingConstants.BOTTOM);
 		teirTimeLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		analysisPane.add(teirTimeLabel, "1, 5, 3, 1");
 		
 		JSlider timeMutliplierSlide = new JSlider();
+		timeMutliplierSlide.setMinimum(10);
 		timeMutliplierSlide.setPaintLabels(true);
 		timeMutliplierSlide.setPaintTicks(true);
 		timeMutliplierSlide.setMinorTickSpacing(5);
-		timeMutliplierSlide.setMajorTickSpacing(20);
+		timeMutliplierSlide.setMajorTickSpacing(15);
 		timeMutliplierSlide.setValue(25);
 		analysisPane.add(timeMutliplierSlide, "1, 7, 3, 1");
 		
-		JLabel questCountLabel = new JLabel("<html>Now, input the total number of quests in the questbook. You may include the number of quest you have completed, but if left blank, the program will either get the number of quests based on data inputted or exclude it from calculations.</html> ");
+		JLabel questCountLabel = new JLabel("<html>Now, input the total number of quests in the questbook. You may include the number of quest you have completed, but if left blank, the program will either get the number of quests based on data inputted or exclude it from calculations. Dates with teirs unlocks, such as unlocking the steam age or LV, must be edited into the data on the corrosponding day.</html> ");
 		questCountLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		analysisPane.add(questCountLabel, "1, 9, 3, 1");
 		
-		textField = new JTextField();
-		analysisPane.add(textField, "1, 11, fill, default");
-		textField.setColumns(10);
+		questCompleteText = new JTextField();
+		questCompleteText.setText("0");
+		analysisPane.add(questCompleteText, "1, 11, fill, default");
+		questCompleteText.setColumns(10);
 		
 		JLabel currentCompleteQuestsLabel = new JLabel("Current Quests Complete");
 		analysisPane.add(currentCompleteQuestsLabel, "3, 11");
 		
-		textField_1 = new JTextField();
-		analysisPane.add(textField_1, "1, 13, fill, default");
-		textField_1.setColumns(10);
+		questTotalText = new JTextField();
+		questTotalText.setText("3729");
+		analysisPane.add(questTotalText, "1, 13, fill, default");
+		questTotalText.setColumns(10);
 		
 		JLabel totalQuestsLabel = new JLabel("Total Quests");
 		analysisPane.add(totalQuestsLabel, "3, 13");
@@ -493,6 +508,59 @@ public class UI extends JFrame {
 		JButton calcButton = new JButton("Run Calculations");
 		analysisPane.add(calcButton, "7, 13");
 		
+		calcButton.addActionListener(__tempCalc -> {
+			int expectedHour = Integer.parseInt((String) list.getSelectedValue());
+			double timeRatio = 1 + (timeMutliplierSlide.getValue()/100);
+			int reportedQuests = Integer.parseInt(questCompleteText.getText());
+			int totalQuests = Integer.parseInt(questTotalText.getText());
+
+			boolean success = dataMan.preformAnalysis(expectedHour, timeRatio, reportedQuests, totalQuests);
+
+			if (!success) {
+				JOptionPane.showMessageDialog(
+						null,
+						"Error during analysis. This can be avoided by collecting more than 7 days of playsessions (more than 10 mins each) AND you must have achieved LV.",
+						"Oh my god! They killed Kenny!",
+						JOptionPane.INFORMATION_MESSAGE
+					);
+				return;
+			}
+
+			StringBuilder builder = new StringBuilder();
+			builder.append("It is expected to take " + dataMan.playDaysRemaining + " more days at your current pace to complete the pack.\n");
+			builder.append("In a bad senario, you are expected to take " + dataMan.pessimistPlayDaysRemaining + " more days to complete the pack.\n");
+			builder.append("In a good senario, you are expected to take " + dataMan.optimistPlayDaysRemaining + " more days to complete the pack.\n");
+			builder.append("Here is a breakdown at what hour marks you will achieve each tier, on the expected case: \n");
+			builder.append("You currently have " + dataMan.playtimeHours + " hours of playtime.");
+
+			double[] peValues = dataMan.getPesimisticPredictedValues();
+			double[] exValues = dataMan.getExpectedPredictedValues();
+			double[] opValues = dataMan.getOptimisticPredictedValues();
+
+			builder.append(String.format("%-4s | %8s | %8s | %8s\n", "Tier", "Optimist", "Expected", "Pesimist"));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "Steam", opValues[0], exValues[0], peValues[0]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "LV", opValues[1], exValues[1], peValues[1]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "MV", opValues[2], exValues[2], peValues[2]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "HV", opValues[3], exValues[3], peValues[3]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "EV", opValues[4], exValues[4], peValues[4]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "IV", opValues[5], exValues[5], peValues[5]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "LuV", opValues[6], exValues[6], peValues[6]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "ZPM", opValues[7], exValues[7], peValues[7]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UV", opValues[8], exValues[8], peValues[8]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UHV", opValues[9], exValues[9], peValues[9]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UEV", opValues[10], exValues[10], peValues[10]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UIV", opValues[11], exValues[11], peValues[11]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UMV", opValues[12], exValues[12], peValues[12]));
+			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UXV", opValues[13], exValues[13], peValues[13]));
+
+			analysisOutput.setText(builder.toString());
+
+		});
+
+
+
+
+
 		JPanel extra = new JPanel();
 		tabbedPane.addTab("Extra", null, extra, "Extra Stuff");
 		
