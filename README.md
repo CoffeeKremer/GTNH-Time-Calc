@@ -8,9 +8,6 @@ All it does is calculate the time to beat, or the time to the last electric tier
 5. Read the output or view the graph.
 
 
-<<<<<<< HEAD
-This software isn't the best, but it's something.
-=======
 This software isn't the best nor perfect, but it's something and it seems to do ok.
 
 I made this software for a school project.
@@ -19,4 +16,5 @@ The program is built around basic steps. Import all the logs since the save firs
 The program data is designed around each day of data, not session. 
 I will say the program seems to do ok, thorugh I have only tested it with 85 hours and only the Steam and LV tier unlocked, so it's likely to be inaccurate. 
 The more data and tiers you have progressed through, the more accurate it becomes. 
+
 
