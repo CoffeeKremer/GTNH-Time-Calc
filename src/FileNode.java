@@ -7,28 +7,52 @@ public class FileNode extends DefaultMutableTreeNode
 {
     private boolean loaded;
 
-
+    /**
+    * Create new file node
+    * @param file The file to repesent.
+    */
     public FileNode(File file)
     {
     	super(file);
     	loaded = false;
     }
 
+    /**
+    * Get the repesented file.
+    * @return A file.
+    */
     public File getFile() {
         return (File) getUserObject();
     }
 
+    /**
+    * Return if the repesented file is a file (leaf)
+    *
+    * @return A boolean.
+    */
     @Override
     public boolean isLeaf() {
         File f = getFile();
         return !f.isDirectory();
     }
 
+
+    /**
+    * Checks if the file is actully a directory.
+    *
+    * @return A bool that describes if teh file is a dir.
+    */
     @Override
     public boolean getAllowsChildren() {
         return getFile().isDirectory();
     }
 
+    /**
+    * Load all chilern of a node.
+    *
+    *
+    *
+    */
     public void loadChildren() {
         if (loaded) return;
         loaded = true;
@@ -52,6 +76,10 @@ public class FileNode extends DefaultMutableTreeNode
         }
     }
 
+    /**
+    * Converts the file to a string.
+    * @return The path to the file.
+    */
     @Override
     public String toString() {
         File f = getFile();
