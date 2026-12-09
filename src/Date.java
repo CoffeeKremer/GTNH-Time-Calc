@@ -76,7 +76,7 @@ class Date implements Comparable<Date>
     * Change the year.
     * @param newyear The year to change.
     */
-    public void setYear(byte newYear)
+    public void setYear(short newYear)
     {
         year = newYear;
     }
@@ -159,4 +159,15 @@ class Date implements Comparable<Date>
         }
     }
 
+    /**
+    * Load Date from string
+    *
+    * @param dateString A String with the date.
+    */
+    public void parseDateFromString(String dateString) {
+        String[] splitDate = dateString.split("/");
+        day = Byte.parseByte(splitDate[0]);
+        month = Byte.parseByte(splitDate[1]);
+        year = Short.parseShort(splitDate[2]);
+    }
 }

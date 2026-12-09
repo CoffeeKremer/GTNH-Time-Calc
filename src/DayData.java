@@ -150,4 +150,44 @@ class DayData extends DayDataBasic
     }
 
 
+    /**
+    * Get the object as a string of data.
+    *@return A String
+    */
+    public String toDataString() {
+        // Structure, sperated by plus
+        //Type (BASIC/FULL)
+        //Date
+        //Playtime
+        //AFKTime
+        //Achievement (seperated with *)
+        //attributes
+        //notes
+        //quests
+
+        StringBuilder builder = new StringBuilder();
+        builder.append("FULL+");
+        builder.append(super.getDate().getDateAsString() + "+");
+        builder.append(super.getPlayTime() + "+");
+        builder.append(super.getAFKTime()+"+");
+        // Use star to denote list.
+        for (String achievement : super.getAwardedAchievements()) {
+            builder.append(achievement + "*");
+        }
+        builder.append("+");
+        for (String attribute : attributes) {
+            builder.append(attribute + "*");
+        }
+        builder.append("+");
+        for (String note : notes) {
+            builder.append(note + "*");
+        }
+        builder.append("+");
+        for (String quest : quests) {
+            builder.append(quest + "*");
+        }
+        builder.append('\n');
+
+        return builder.toString();
+    }
 }

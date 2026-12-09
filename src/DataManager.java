@@ -97,6 +97,10 @@ class DataManager
         return data;
     }
 
+    public void setData(ArrayList<DayDataBasic> newData) {
+        data = newData;
+    }
+
     /**
     * This method will replace old DayDataBasic with DayData at the supplied index.
     * It can also be used to overwrite existing data.
@@ -224,9 +228,9 @@ class DataManager
                 loggedQuestsComplete += dayNotes.getQuests().size();
                 for (String quest : dayNotes.getQuests()) {
                     if (quest.toLowerCase().contains("welcome to tier")) {
-                        tierUnlocked[tierIndex] = true;
-                        tierUnlockedAtHour[tierIndex] = hourCount;
                         if (tierIndex < tierUnlocked.length) {
+                            tierUnlocked[tierIndex] = true;
+                            tierUnlockedAtHour[tierIndex] = hourCount;
                             tierIndex++;
                         }
                     }
@@ -238,14 +242,14 @@ class DataManager
             return false;
         }
 
-        // Clock distance between tiers.
-        tierIndex = 0;
-        while (tierUnlocked[tierIndex] == true && tierIndex != tierUnlocked.length) {
-            // The player must have Steam and LV unlocked for the caluclation.
-            if (tierIndex < 2 && tierUnlocked[tierIndex] == false) {
+        // The player must have Steam and LV unlocked for the caluclation.
+            if (tierUnlocked[0] == false || tierUnlocked[1] == false) {
                 return false;
             }
 
+        // Clock distance between tiers.
+        tierIndex = 0;
+        while (tierUnlocked[tierIndex] == true && tierIndex != tierUnlocked.length) {
             // Prefore check for Steam unlock above.
             if (tierIndex == 0) {
                 tierIndex++;
@@ -332,14 +336,14 @@ class DataManager
             }
             else {
                 expectedPredictedValues[i] = expectedPredictedValues[i-1] + hoursBetween[i-1];
-                optimisticPredictedValues[i] = optimisticPredictedValues[i-1] + hoursBetween[i-1];
-                pesimisticPredictedValues[i] = pesimisticPredictedValues[i-1] + hoursBetween[i-1];
+                optimisticPredictedValues[i] = optimisticPredictedValues[i-1] + hoursBetweenOptimist[i-1];
+                pesimisticPredictedValues[i] = pesimisticPredictedValues[i-1] + hoursBetweenPessimist[i-1];
             }
         }
 
         // Calculate how much the expected hours should fit into the equation,
         // and how much those hours should effect the result.
-        double progressWeight = (currentTier-1)/13;
+        double progressWeight = (currentTier-1)/13.0;
 
         double opDataPredictedTotal = hourCount + optimistHours;
         double exDataPredictedTotal = hourCount + expectedHours;

@@ -3,6 +3,7 @@ import java.awt.*;
 import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 
 public class LineChart extends JPanel
 {
@@ -26,6 +27,9 @@ public class LineChart extends JPanel
 
     @Override
     protected void paintComponent(Graphics g) {
+        if (theData.getPesimisticPredictedValues() == null) {
+            return;
+        }
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -42,6 +46,7 @@ public class LineChart extends JPanel
         middleValues.add(0.0);
         lowValues.add(0.0);
 
+
         for (double val : theData.getPesimisticPredictedValues()) {
             highValues.add(val);
         }
@@ -52,23 +57,25 @@ public class LineChart extends JPanel
             lowValues.add(val);
         }
 
+        double largestValue = Collections.max(highValues);
+
         // Draw X and Y axes
         g2.drawLine(padding, getHeight() - padding, padding + width, getHeight() - padding);
         g2.drawLine(padding, padding, padding, getHeight() - padding);
 
         // Plot data points and connecting lines
         g2.setColor(Color.BLUE);
-        doodle(g2, lowValues);
+        doodle(g2, lowValues, largestValue);
 
         g2.setColor(Color.GREEN);
-        doodle(g2, middleValues);
+        doodle(g2, middleValues, largestValue);
 
         g2.setColor(Color.RED);
-        doodle(g2, highValues);
+        doodle(g2, highValues, largestValue);
 
     }
 
-    private void doodle(Graphics2D g2, ArrayList<Double> values)
+    private void doodle(Graphics2D g2, ArrayList<Double> values, double largestValue)
     {
         int padding = 40;
         int width = getWidth() - 2 * padding;
@@ -77,9 +84,9 @@ public class LineChart extends JPanel
         int xStep = width / (values.size() - 1);
         for (int i = 0; i < values.size() - 1; i++) {
             int x1 = padding + i * xStep;
-            int y1 = (int) Math.round(getHeight() - padding - (values.get(i) * height / 100));
+            int y1 = (int) Math.round(getHeight() - padding - (values.get(i) * height / largestValue));
             int x2 = padding + (i + 1) * xStep;
-            int y2 = (int) Math.round(getHeight() - padding - (values.get(i + 1) * height / 100));
+            int y2 = (int) Math.round(getHeight() - padding - (values.get(i + 1) * height / largestValue));
 
             g2.drawLine(x1, y1, x2, y2);
             g2.fillOval(x1 - 4, y1 - 4, 8, 8);

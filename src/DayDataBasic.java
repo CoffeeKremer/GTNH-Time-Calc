@@ -123,4 +123,30 @@ class DayDataBasic
     public String toString() {
         return getDate().getDateAsString();
     }
+
+    /**
+    * Get the object as a string of data.
+    *@return A String
+    */
+    public String toDataString() {
+        // Structure, sperated by plus
+        //Type (BASIC/FULL)
+        //Date
+        //Playtime
+        //AFKTime
+        //Achievements (sperated with *)
+
+        StringBuilder builder = new StringBuilder();
+        builder.append("BASIC+");
+        builder.append(logDate.getDateAsString() + "+");
+        builder.append(playtime + "+");
+        builder.append(AFKTime+"+");
+        // Use star to denote list.
+        for (String achievement : awardedAchievements) {
+            builder.append(achievement + "*");
+        }
+        builder.append('\n');
+
+        return builder.toString();
+    }
 }

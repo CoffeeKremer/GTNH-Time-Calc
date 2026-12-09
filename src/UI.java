@@ -510,7 +510,7 @@ public class UI extends JFrame {
 		
 		calcButton.addActionListener(__tempCalc -> {
 			int expectedHour = Integer.parseInt((String) list.getSelectedValue());
-			double timeRatio = 1 + (timeMutliplierSlide.getValue()/100);
+			double timeRatio = 1 + (timeMutliplierSlide.getValue()/100.0);
 			int reportedQuests = Integer.parseInt(questCompleteText.getText());
 			int totalQuests = Integer.parseInt(questTotalText.getText());
 
@@ -527,31 +527,31 @@ public class UI extends JFrame {
 			}
 
 			StringBuilder builder = new StringBuilder();
-			builder.append("It is expected to take " + dataMan.playDaysRemaining + " more days at your current pace to complete the pack.\n");
-			builder.append("In a bad senario, you are expected to take " + dataMan.pessimistPlayDaysRemaining + " more days to complete the pack.\n");
-			builder.append("In a good senario, you are expected to take " + dataMan.optimistPlayDaysRemaining + " more days to complete the pack.\n");
+			builder.append(String.format("It is expected to take %.1f more days at your current pace to complete the pack.\n", dataMan.playDaysRemaining));
+			builder.append(String.format("In a bad senario, you are expected to take %.1f more days to complete the pack.\n", dataMan.pessimistPlayDaysRemaining));
+			builder.append(String.format("In a good senario, you are expected to take %.1f more days to complete the pack.\n", dataMan.optimistPlayDaysRemaining));
 			builder.append("Here is a breakdown at what hour marks you will achieve each tier, on the expected case: \n");
-			builder.append("You currently have " + dataMan.playtimeHours + " hours of playtime.");
+			builder.append(String.format("You currently have %.1f hours of playtime.\n", dataMan.playtimeHours));
 
 			double[] peValues = dataMan.getPesimisticPredictedValues();
 			double[] exValues = dataMan.getExpectedPredictedValues();
 			double[] opValues = dataMan.getOptimisticPredictedValues();
 
-			builder.append(String.format("%-4s | %8s | %8s | %8s\n", "Tier", "Optimist", "Expected", "Pesimist"));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "Steam", opValues[0], exValues[0], peValues[0]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "LV", opValues[1], exValues[1], peValues[1]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "MV", opValues[2], exValues[2], peValues[2]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "HV", opValues[3], exValues[3], peValues[3]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "EV", opValues[4], exValues[4], peValues[4]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "IV", opValues[5], exValues[5], peValues[5]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "LuV", opValues[6], exValues[6], peValues[6]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "ZPM", opValues[7], exValues[7], peValues[7]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UV", opValues[8], exValues[8], peValues[8]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UHV", opValues[9], exValues[9], peValues[9]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UEV", opValues[10], exValues[10], peValues[10]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UIV", opValues[11], exValues[11], peValues[11]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UMV", opValues[12], exValues[12], peValues[12]));
-			builder.append(String.format("%-4s | %8.2f | %8.2f | %8.2f\n", "UXV", opValues[13], exValues[13], peValues[13]));
+			builder.append(String.format("%-5s | %8s | %8s | %8s\n", "Tier", "Optimist", "Expected", "Pesimist"));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "Steam", opValues[0], exValues[0], peValues[0]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "LV", opValues[1], exValues[1], peValues[1]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "MV", opValues[2], exValues[2], peValues[2]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "HV", opValues[3], exValues[3], peValues[3]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "EV", opValues[4], exValues[4], peValues[4]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "IV", opValues[5], exValues[5], peValues[5]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "LuV", opValues[6], exValues[6], peValues[6]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "ZPM", opValues[7], exValues[7], peValues[7]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UV", opValues[8], exValues[8], peValues[8]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UHV", opValues[9], exValues[9], peValues[9]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UEV", opValues[10], exValues[10], peValues[10]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UIV", opValues[11], exValues[11], peValues[11]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UMV", opValues[12], exValues[12], peValues[12]));
+			builder.append(String.format("%-5s | %8.2f | %8.2f | %8.2f\n", "UXV", opValues[13], exValues[13], peValues[13]));
 
 			analysisOutput.setText(builder.toString());
 		});
@@ -560,10 +560,10 @@ public class UI extends JFrame {
 
 
 
-		JPanel graph = new JPanel();
+		LineChart graph = new LineChart(dataMan);
 		tabbedPane.addTab("Graph", null, graph, "Graph");
-		
-		graph.add(new LineChart(dataMan));
+
+
 		
 	}
 
